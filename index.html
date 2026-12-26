@@ -110,6 +110,8 @@ footer{padding:44px 0 52px;font-size:14.5px;color:var(--dim)}
 footer .wrap{display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px}
 footer .brand{color:#fff;margin:0 0 12px}footer h3{color:#fff;font-size:15px;margin-bottom:12px}
 footer li{margin-bottom:8px}footer ul{list-style:none;margin:0;padding:0}footer a:hover{color:#fff}
+#tip{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100% - 32px);background:#17181b;border:1px solid #4a4c52;border-radius:12px;padding:13px 14px 13px 20px;font-size:14.5px;box-shadow:0 16px 50px #000}
+#tip[hidden]{display:none}#tip a{font-weight:600;text-decoration:underline}#tip button{background:none;border:0;color:#fff;font-size:22px;line-height:1;cursor:pointer;padding:4px 8px}
 @media(max-width:1000px){
  .hero .wrap{grid-template-columns:1fr;padding-top:76px}.stage{height:auto;aspect-ratio:1.15}.stage .app{left:0;width:100%}.stage .pad{left:-5%;bottom:0;width:52%}.stage .mark{width:26%;right:0;top:0}
  .shop{grid-template-columns:repeat(2,1fr)}.feat{grid-template-columns:1fr}.feat .pic{border-right:0;border-bottom:1px solid var(--line);min-height:280px}
@@ -221,6 +223,8 @@ footer li{margin-bottom:8px}footer ul{list-style:none;margin:0;padding:0}footer 
 <symbol id="mouse" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></symbol><symbol id="trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></symbol><symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
 </defs></svg>
 
+<div id="tip" role="status" hidden></div>
+<script src="https://static.sellauth.com/embed/v3.min.js" defer></script>
 <script src="tweaks.js"></script>
 <script>
 // ======== Change your links, prices and reviews here ========
@@ -231,11 +235,18 @@ const LINKS = {
   ultimate: "https://icontweaks.mysellauth.com/product/icon-tweaks-free-version",
   zero:     "https://icontweaks.mysellauth.com/product/artemis-tweaks-premium-copy"
 };
+// Checkout pop-up (SellAuth). If it can't load, the buttons open your store page instead.
+const SHOP = { id: 286434, url: "https://icontweaks.mysellauth.com" };
+const CHECKOUT = {
+  premium:  { productId: 1018815, variantId: 2189615 },
+  ultimate: { productId: 1018840, variantId: 2189696 },
+  zero:     { productId: 1039733, variantId: 2238402 }
+};
 const PRODUCTS = [
   { id: "free",     name: "Free",       price: "Free",      text: "16 gaming tweaks, one-click optimize, clean up and startup apps.", button: "Download", link: "download" },
   { id: "premium",  name: "Premium",    price: "$14.99",    text: "229 tweaks. Adds ping, input, privacy, debloat, GPU, macros and AI.", button: "Buy Premium", link: "premium" },
-  { id: "ultimate", name: "Ultimate",   price: "$24.99",    text: "All 278 tweaks. Everything in Premium plus 49 more.", button: "Buy Ultimate", link: "ultimate" },
-  { id: "zero",     name: "Zero Delay", price: "See price", text: "Separate app with 68 input delay tweaks.", button: "Buy Zero Delay", link: "zero" }
+  { id: "ultimate", name: "Ultimate",   price: "$29.99",    text: "All 278 tweaks. Everything in Premium plus 49 more.", button: "Buy Ultimate", link: "ultimate" },
+  { id: "zero",     name: "Zero Delay", price: "$9.99", text: "Separate app with 68 input delay tweaks.", button: "Buy Zero Delay", link: "zero" }
 ];
 // Only add real reviews. The section stays hidden while this is empty.
 // Example: { text: "What they said", name: "Their name", date: "Dec 25, 2026" }
@@ -252,6 +263,19 @@ for (const p of PRODUCTS) {
 document.querySelectorAll("[data-link]").forEach(a => a.href = LINKS[a.dataset.link]);
 for (let n = 0; n < 4; n++) for (const g of GAMES) { const s = el("span", g); if (n) s.setAttribute("aria-hidden", "true"); $("belt").append(s); }
 if (REVIEWS.length) { $("reviews").hidden = false; for (const r of REVIEWS) { const f = el("figure"); f.append(el("blockquote", r.text), el("figcaption", r.name + ", " + r.date)); $("revs").append(f); } }
+
+// Buy without leaving the site
+const tip = (text, label, href) => { const t = $("tip"), a = el("a", label); a.href = href; const x = el("button", "\u00d7"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.onclick = () => t.hidden = true; t.replaceChildren(el("span", text), a, x); t.hidden = false; };
+let lastLink = SHOP.url;
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[data-link]"), item = a && CHECKOUT[a.dataset.link];
+  if (!item || !window.sellAuth || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault(); lastLink = a.href; $("tip").hidden = true;
+  try { sellAuth.open({ shopId: SHOP.id, shopUrl: SHOP.url, cart: [{ ...item, quantity: 1 }], theme: "dark", scrollTop: false }); }
+  catch { location.href = a.href; }
+});
+document.addEventListener("sellauth:error", () => tip("Checkout had a problem.", "Buy on our store page", lastLink));
+document.addEventListener("sellauth:success", () => tip("Thanks for your order!", "Join Discord to get set up", LINKS.discord));
 
 // Search
 const q = $("q"), hits = $("hits");
