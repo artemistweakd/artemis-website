@@ -111,7 +111,7 @@ footer .wrap{display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px}
 footer .brand{color:#fff;margin:0 0 12px}footer h3{color:#fff;font-size:15px;margin-bottom:12px}
 footer li{margin-bottom:8px}footer ul{list-style:none;margin:0;padding:0}footer a:hover{color:#fff}
 #tip{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100% - 32px);background:#17181b;border:1px solid #4a4c52;border-radius:12px;padding:13px 14px 13px 20px;font-size:14.5px;box-shadow:0 16px 50px #000}
-#tip[hidden]{display:none}#tip a{font-weight:600;text-decoration:underline}#tip button{background:none;border:0;color:#fff;font-size:22px;line-height:1;cursor:pointer;padding:4px 8px}
+#tip[hidden]{display:none}#tip a{white-space:nowrap;font-weight:600;text-decoration:underline}#tip button{background:none;border:0;color:#fff;font-size:22px;line-height:1;cursor:pointer;padding:4px 8px}
 @media(max-width:1000px){
  .hero .wrap{grid-template-columns:1fr;padding-top:76px}.stage{height:auto;aspect-ratio:1.15}.stage .app{left:0;width:100%}.stage .pad{left:-5%;bottom:0;width:52%}.stage .mark{width:26%;right:0;top:0}
  .shop{grid-template-columns:repeat(2,1fr)}.feat{grid-template-columns:1fr}.feat .pic{border-right:0;border-bottom:1px solid var(--line);min-height:280px}
@@ -196,7 +196,7 @@ footer li{margin-bottom:8px}footer ul{list-style:none;margin:0;padding:0}footer 
 <section id="reviews" class="wrap" hidden><div class="head"><h2>Customer reviews</h2></div><div class="revs" id="revs"></div></section>
 
 <section id="questions"><div class="wrap head"><h2>Questions</h2></div><div class="faq">
-  <details open><summary>How do I get my plan after I buy it?</summary><p>Your plan is a role in our Discord server. Join the server, install the app and sign in with that same Discord account. If it's still locked, restart the app, then ask in Discord.</p></details>
+  <details open><summary>How do I get my plan after I buy it?</summary><p>Connect your Discord account at checkout. When your payment goes through, you're added to our server and get your role automatically. Then open the app and sign in with that same Discord account. If it's still locked, restart the app, then ask in Discord.</p></details>
   <details><summary>Will this give me more FPS?</summary><p>It depends on your PC and what's slowing it down. Some PCs see a clear difference and others see little, so we don't promise a number.</p></details>
   <details><summary>Can it lower my ping?</summary><p>It can help with lag that comes from your own PC or network. No app can shorten the distance to a game server.</p></details>
   <details><summary>Is this a cheat?</summary><p>No. The tweaks change Windows settings. Premium also includes macros, and some games don't allow those, so check your game's rules before you use them.</p></details>
@@ -230,7 +230,8 @@ footer li{margin-bottom:8px}footer ul{list-style:none;margin:0;padding:0}footer 
 // ======== Change your links, prices and reviews here ========
 const LINKS = {
   discord:  "https://discord.gg/artemistweaks",
-  download: "https://github.com/artemistweakd/ArtemisTweaks-releases/releases/latest",
+  // The setup file itself, so clicking Download starts it right away. The app updates itself after that.
+  download: "https://github.com/artemistweakd/ArtemisTweaks-releases/releases/download/v2.3.1/ArtemisTweaksSetup.exe",
   premium:  "https://icontweaks.mysellauth.com/product/icon-tweaks-premium-lifetime",
   ultimate: "https://icontweaks.mysellauth.com/product/icon-tweaks-free-version",
   zero:     "https://icontweaks.mysellauth.com/product/artemis-tweaks-premium-copy"
@@ -275,7 +276,10 @@ document.addEventListener("click", e => {
   catch { location.href = a.href; }
 });
 document.addEventListener("sellauth:error", () => tip("Checkout had a problem.", "Buy on our store page", lastLink));
-document.addEventListener("sellauth:success", () => tip("Thanks for your order!", "Join Discord to get set up", LINKS.discord));
+document.addEventListener("sellauth:success", () => tip("Thanks for your order! Your role is added to the Discord account you connected.", "Open Discord", LINKS.discord));
+
+// Free download: the file starts, and this says what to do next
+document.addEventListener("click", e => { if (e.target.closest('a[data-link="download"]')) tip("Your download is starting. Run it, then sign in with Discord.", "Join our Discord", LINKS.discord); });
 
 // Search
 const q = $("q"), hits = $("hits");
